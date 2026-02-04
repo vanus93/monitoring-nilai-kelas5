@@ -1,0 +1,19 @@
+// Firebase Firestore Security Rules
+// Paste ini ke Firebase Console → Firestore → Rules
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Orang tua hanya bisa lihat data anaknya sendiri
+    match /kelas5/murid/{muridId} {
+      allow read: if request.auth.uid == muridId || 
+                     request.auth.token.role == 'guru';
+      allow write: if request.auth.token.role == 'guru';
+    }
+    
+    // Guru bisa lihat dan edit semua
+    match /kelas5/{document=**} {
+      allow read, write: if request.auth.token.role == 'guru';
+    }
+  }
+}
